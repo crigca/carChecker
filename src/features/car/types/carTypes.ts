@@ -1,5 +1,5 @@
 // Import global car interface
-import type { ICar } from '../../../types/global';
+import type { ICar, MaintenanceType } from '../../../types/global';
 
 // Car feature specific types
 export interface ICarFormData {
@@ -18,6 +18,21 @@ export interface ICarFormErrors {
   currentKm?: string;
   fuelType?: string;
   licensePlate?: string;
+  general?: string;
+}
+
+export interface IMaintenanceFormData {
+  date: string;
+  type: MaintenanceType;
+  kmAtService: number;
+  notes?: string;
+}
+
+export interface IMaintenanceFormErrors {
+  date?: string;
+  type?: string;
+  kmAtService?: string;
+  notes?: string;
   general?: string;
 }
 

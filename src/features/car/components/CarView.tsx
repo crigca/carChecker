@@ -1,12 +1,13 @@
-import React from 'react';
 import { useCar } from '../hooks/useCar';
+import MaintenanceList from './MaintenanceList';
 import './CarInfo.css';
 
 interface ICarViewProps {
   onEdit?: () => void;
+  onAddMaintenance?: () => void;
 }
 
-const CarView = ({ onEdit }: ICarViewProps) => {
+const CarView = ({ onAddMaintenance }: ICarViewProps) => {
   const { selectedCar: car, loading } = useCar();
 
   if (loading) {
@@ -81,6 +82,10 @@ const CarView = ({ onEdit }: ICarViewProps) => {
         </div>
 
       </div>
+
+      {onAddMaintenance && (
+        <MaintenanceList carId={car.id} onAddRecord={onAddMaintenance} />
+      )}
     </div>
   );
 };

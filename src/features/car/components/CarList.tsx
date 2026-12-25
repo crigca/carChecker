@@ -1,4 +1,3 @@
-import React from 'react';
 import { useCar } from '../hooks/useCar';
 import './CarList.css';
 
@@ -9,7 +8,7 @@ interface ICarListProps {
   actionText: string;
 }
 
-const CarList = ({ onCarSelect, onBack, title, actionText }: ICarListProps) => {
+const CarList = ({ onCarSelect, title, actionText }: ICarListProps) => {
   const { cars, loading } = useCar();
 
   if (loading) {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { CarProvider, Home, CarView, CarForm, CarEdit, CarList, useCar } from '../features/car';
+import { CarProvider, Home, CarView, CarForm, CarEdit, CarList, MaintenanceForm, useCar } from '../features/car';
 import './App.css';
 
-type PageType = 'home' | 'view' | 'create' | 'edit' | 'viewList' | 'editList';
+type PageType = 'home' | 'view' | 'create' | 'edit' | 'viewList' | 'editList' | 'addMaintenance';
 
 // Componente interno que usa el Context
 const AppContent = () => {
@@ -90,7 +90,14 @@ const AppContent = () => {
         )}
 
         {currentPage === 'view' && (
-          <CarView />
+          <CarView onAddMaintenance={() => setCurrentPage('addMaintenance')} />
+        )}
+
+        {currentPage === 'addMaintenance' && (
+          <MaintenanceForm
+            onSuccess={() => setCurrentPage('view')}
+            onCancel={() => setCurrentPage('view')}
+          />
         )}
 
         {currentPage === 'create' && (

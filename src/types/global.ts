@@ -18,3 +18,16 @@ export interface ICar {
   createdAt: Date;
 }
 
+export type MaintenanceType = 'oil_change' | 'tire_rotation' | 'general_service' | 'brake_service' | 'other';
+
+export interface IMaintenanceRecord {
+  id: string;
+  carId: string;
+  userId: string;
+  date: string;
+  type: MaintenanceType;
+  kmAtService: number;
+  notes?: string;
+  createdAt: Date;
+}
+

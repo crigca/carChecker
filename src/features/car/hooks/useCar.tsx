@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useCarContext } from '../context/CarContext';
-import type { ICar } from '../../../types/global';
-import type { ICarFormData } from '../types/carTypes';
+import type { ICar, IMaintenanceRecord } from '../../../types/global';
+import type { ICarFormData, IMaintenanceFormData } from '../types/carTypes';
 
 // Custom hook interface
 interface IUseCarReturn {
@@ -17,6 +17,9 @@ interface IUseCarReturn {
   clearError: () => void;
   refreshCars: () => Promise<void>;
   canAddMoreCars: boolean;
+  maintenanceRecords: IMaintenanceRecord[];
+  saveMaintenanceRecord: (formData: IMaintenanceFormData, carId: string) => Promise<void>;
+  loadMaintenanceRecords: (carId: string) => Promise<void>;
 }
 
 export const useCar = (): IUseCarReturn => {
@@ -31,7 +34,10 @@ export const useCar = (): IUseCarReturn => {
     selectCar,
     deleteCar,
     clearError,
-    canAddMoreCars
+    canAddMoreCars,
+    maintenanceRecords,
+    saveMaintenanceRecord,
+    loadMaintenanceRecords
   } = useCarContext();
 
   // Mock current user ID - will come from auth context later
@@ -66,6 +72,9 @@ export const useCar = (): IUseCarReturn => {
     deleteCar,
     clearError,
     refreshCars,
-    canAddMoreCars
+    canAddMoreCars,
+    maintenanceRecords,
+    saveMaintenanceRecord,
+    loadMaintenanceRecords
   };
 };

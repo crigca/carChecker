@@ -1,7 +1,9 @@
-import React, { createContext, useContext, useReducer, useCallback, ReactNode } from 'react';
-import type { ICar } from '../../../types/global';
-import type { ICarFormData } from '../types/carTypes';
+import { createContext, useContext, useReducer, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import type { ICar, IMaintenanceRecord } from '../../../types/global';
+import type { ICarFormData, IMaintenanceFormData } from '../types/carTypes';
 import { carService } from '../services/carService';
+import { maintenanceService } from '../services/maintenanceService';
 
 // Context state interface
 interface ICarState {
@@ -9,11 +11,12 @@ interface ICarState {
   selectedCar: ICar | null;
   loading: boolean;
   error: string | null;
+  maintenanceRecords: IMaintenanceRecord[];
 }
 
 // Action types
 interface ICarAction {
-  type: 'SET_LOADING' | 'SET_CARS' | 'SET_SELECTED_CAR' | 'SET_ERROR' | 'CLEAR_ERROR' | 'ADD_CAR' | 'UPDATE_CAR' | 'DELETE_CAR';
+  type: 'SET_LOADING' | 'SET_CARS' | 'SET_SELECTED_CAR' | 'SET_ERROR' | 'CLEAR_ERROR' | 'ADD_CAR' | 'UPDATE_CAR' | 'DELETE_CAR' | 'SET_MAINTENANCE' | 'ADD_MAINTENANCE';
   payload?: any;
 }
 
@@ -26,6 +29,8 @@ interface ICarContextValue extends ICarState {
   deleteCar: (carId: string) => Promise<void>;
   clearError: () => void;
   canAddMoreCars: boolean;
+  saveMaintenanceRecord: (formData: IMaintenanceFormData, carId: string) => Promise<void>;
+  loadMaintenanceRecords: (carId: string) => Promise<void>;
 }
 
 // Initial state
@@ -33,7 +38,8 @@ const initialState: ICarState = {
   cars: [],
   selectedCar: null,
   loading: false,
-  error: null
+  error: null,
+  maintenanceRecords: []
 };
 
 // Reducer function
@@ -106,6 +112,20 @@ const carReducer = (state: ICarState, action: ICarAction): ICarState => {
         error: null
       };
 
+    case 'SET_MAINTENANCE':
+      return {
+        ...state,
+        maintenanceRecords: action.payload,
+        loading: false
+      };
+
+    case 'ADD_MAINTENANCE':
+      return {
+        ...state,
+        maintenanceRecords: [...state.maintenanceRecords, action.payload],
+        loading: false
+      };
+
     default:
       return state;
   }
@@ -175,9 +195,34 @@ export const CarProvider = ({ children }: ICarProviderProps) => {
     try {
       const userId = getCurrentUserId();
       await carService.delete(carId, userId);
+      await maintenanceService.deleteByCarId(carId, userId);
       dispatch({ type: 'DELETE_CAR', payload: carId });
     } catch (error) {
       dispatch({ type: 'SET_ERROR', payload: 'Error al eliminar vehículo' });
+    }
+  }, []);
+
+  const saveMaintenanceRecord = useCallback(async (formData: IMaintenanceFormData, carId: string): Promise<void> => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+
+    try {
+      const userId = getCurrentUserId();
+      const record = await maintenanceService.save(formData, carId, userId);
+      dispatch({ type: 'ADD_MAINTENANCE', payload: record });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: 'Error al guardar el registro de mantenimiento' });
+    }
+  }, []);
+
+  const loadMaintenanceRecords = useCallback(async (carId: string): Promise<void> => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+
+    try {
+      const userId = getCurrentUserId();
+      const records = await maintenanceService.loadByCarId(carId, userId);
+      dispatch({ type: 'SET_MAINTENANCE', payload: records });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: 'Error al cargar registros de mantenimiento' });
     }
   }, []);
 
@@ -193,7 +238,9 @@ export const CarProvider = ({ children }: ICarProviderProps) => {
     selectCar,
     deleteCar,
     clearError,
-    canAddMoreCars: state.cars.length < 3
+    canAddMoreCars: state.cars.length < 3,
+    saveMaintenanceRecord,
+    loadMaintenanceRecords
   };
 
   return (

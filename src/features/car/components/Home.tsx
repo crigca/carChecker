@@ -1,4 +1,3 @@
-import React from 'react';
 import { useCar } from '../hooks/useCar';
 import './Home.css';
 
